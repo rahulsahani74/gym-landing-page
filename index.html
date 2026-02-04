@@ -14,6 +14,12 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
     
+    <!-- Particles.js for background animation -->
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
     <style>
         * {
             margin: 0;
@@ -43,6 +49,38 @@
             color: var(--text-primary);
             overflow-x: hidden;
             line-height: 1.6;
+            position: relative;
+        }
+
+        /* Animated Background */
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 0;
+            background: radial-gradient(ellipse at bottom, #1a0a0a 0%, #0a0a0a 100%);
+        }
+
+        /* Background overlay for depth */
+        #particles-js::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(255, 0, 64, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(0, 255, 136, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        /* All content above particles */
+        nav, section, footer, .floating-buttons, .sticky-join, .chatbot-container, .scroll-to-top {
+            position: relative;
+            z-index: 10;
         }
 
         /* Custom Cursor */
@@ -508,6 +546,14 @@
             font-size: 5rem;
             overflow: hidden;
             position: relative;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .trainer-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
         }
 
         .trainer-image::after {
@@ -1001,6 +1047,415 @@
             box-shadow: var(--glow);
         }
 
+        /* Scroll to Top Button */
+        .scroll-to-top {
+            position: fixed;
+            bottom: 140px;
+            right: 2rem;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--accent) 0%, #ff6b9d 100%);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 999;
+            box-shadow: 0 5px 25px rgba(255, 0, 64, 0.4);
+        }
+
+        .scroll-to-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .scroll-to-top:hover {
+            transform: translateY(-10px) rotate(360deg);
+            box-shadow: var(--glow);
+        }
+
+        .scroll-to-top i {
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Chatbot Styles */
+        .chatbot-container {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 1000;
+        }
+
+        .chatbot-toggle {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--accent) 0%, #ff6b9d 100%);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+            box-shadow: 0 8px 30px rgba(255, 0, 64, 0.5);
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chatbot-toggle::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .chatbot-toggle:hover::before {
+            width: 100px;
+            height: 100px;
+        }
+
+        .chatbot-toggle:hover {
+            transform: scale(1.1) rotate(15deg);
+            box-shadow: var(--glow);
+        }
+
+        .chatbot-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            width: 25px;
+            height: 25px;
+            background: #00ff88;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #000;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0, 255, 136, 0.7); }
+            50% { transform: scale(1.1); box-shadow: 0 0 0 10px rgba(0, 255, 136, 0); }
+        }
+
+        .chatbot-window {
+            position: absolute;
+            bottom: 90px;
+            right: 0;
+            width: 380px;
+            height: 550px;
+            background: rgba(26, 26, 26, 0.98);
+            backdrop-filter: blur(20px);
+            border: 2px solid var(--accent);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8), 0 0 40px rgba(255, 0, 64, 0.3);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            animation: slideUp 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .chatbot-window.active {
+            display: flex;
+        }
+
+        .chatbot-header {
+            background: linear-gradient(135deg, var(--accent) 0%, #ff6b9d 100%);
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chatbot-header-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .chatbot-avatar {
+            width: 45px;
+            height: 45px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .chatbot-header-text h3 {
+            font-family: 'Teko', sans-serif;
+            font-size: 1.5rem;
+            margin: 0;
+        }
+
+        .chatbot-header-text p {
+            font-size: 0.8rem;
+            margin: 0;
+            opacity: 0.9;
+        }
+
+        .chatbot-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .chatbot-close:hover {
+            transform: rotate(90deg);
+        }
+
+        .chatbot-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .chatbot-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chatbot-messages::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .chatbot-messages::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 3px;
+        }
+
+        .chat-message {
+            display: flex;
+            gap: 0.75rem;
+            animation: messageSlide 0.3s ease;
+        }
+
+        @keyframes messageSlide {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .chat-message.user {
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent) 0%, #ff6b9d 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .message-content {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1rem;
+            border-radius: 15px;
+            max-width: 70%;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .chat-message.user .message-content {
+            background: linear-gradient(135deg, var(--accent) 0%, #ff6b9d 100%);
+            border: none;
+        }
+
+        .message-time {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+        }
+
+        .chatbot-quick-replies {
+            padding: 0.5rem 1.5rem;
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .quick-reply-btn {
+            padding: 0.5rem 1rem;
+            background: rgba(255, 0, 64, 0.2);
+            border: 1px solid var(--accent);
+            border-radius: 20px;
+            color: white;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .quick-reply-btn:hover {
+            background: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .chatbot-input-area {
+            padding: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            gap: 1rem;
+        }
+
+        .chatbot-input {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 25px;
+            padding: 0.75rem 1.25rem;
+            color: white;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .chatbot-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 15px rgba(255, 0, 64, 0.2);
+        }
+
+        .chatbot-input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .chatbot-send {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, var(--accent) 0%, #ff6b9d 100%);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .chatbot-send:hover {
+            transform: scale(1.1) rotate(15deg);
+            box-shadow: 0 5px 20px rgba(255, 0, 64, 0.5);
+        }
+
+        /* Social Media Icons Enhancement */
+        .social-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .social-icon::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--accent);
+            transform: scale(0);
+            transition: transform 0.3s ease;
+            border-radius: 50%;
+        }
+
+        .social-icon i {
+            position: relative;
+            z-index: 1;
+        }
+
+        .social-icon:hover::before {
+            transform: scale(1);
+        }
+
+        .social-icon:hover {
+            color: white;
+            transform: translateY(-5px) rotate(360deg);
+            box-shadow: 0 5px 20px rgba(255, 0, 64, 0.5);
+        }
+
+        .footer-social a {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 2px solid var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-size: 1.3rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .footer-social a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--accent);
+            transform: scale(0);
+            transition: transform 0.3s ease;
+            border-radius: 50%;
+        }
+
+        .footer-social a i {
+            position: relative;
+            z-index: 1;
+        }
+
+        .footer-social a:hover::before {
+            transform: scale(1);
+        }
+
+        .footer-social a:hover {
+            color: white;
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(255, 0, 64, 0.5);
+        }
+
         /* Footer */
         footer {
             background: var(--secondary-bg);
@@ -1116,6 +1571,30 @@
                 height: 50px;
                 font-size: 1.2rem;
             }
+
+            .chatbot-toggle {
+                width: 60px;
+                height: 60px;
+                font-size: 1.7rem;
+            }
+
+            .chatbot-window {
+                width: 95vw;
+                height: 70vh;
+                right: 50%;
+                transform: translateX(50%);
+            }
+
+            .chatbot-window.active {
+                transform: translateX(50%);
+            }
+
+            .scroll-to-top {
+                width: 50px;
+                height: 50px;
+                bottom: 160px;
+                right: 1rem;
+            }
         }
 
         /* Animations */
@@ -1149,6 +1628,9 @@
     </style>
 </head>
 <body>
+    <!-- Animated Particles Background -->
+    <div id="particles-js"></div>
+
     <!-- Navigation -->
     <nav>
         <div class="logo">APEX</div>
@@ -1171,12 +1653,12 @@
     <!-- Hero Section -->
     <section id="home" class="hero">
         <div class="hero-3d-container">
-            <!-- Spline 3D embed would go here -->
-            <!-- Example: <iframe src='https://my.spline.design/your-scene' frameborder='0'></iframe> -->
-            <div style="width: 100%; height: 100%; background: radial-gradient(circle at 50% 50%, rgba(255, 0, 64, 0.15) 0%, transparent 50%), 
-                        linear-gradient(135deg, #000000 0%, #1a0a0a 50%, #000000 100%);
-                        display: flex; align-items: center; justify-content: center; font-size: 10rem; color: rgba(255, 0, 64, 0.3);">
-                🏋️
+            <!-- High-quality gym background from Unsplash -->
+            <div style="width: 100%; height: 100%; 
+                        background: linear-gradient(rgba(10, 10, 10, 0.6), rgba(10, 10, 10, 0.7)), 
+                                    url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=2070&auto=format&fit=crop') center/cover no-repeat;
+                        position: relative;
+                        animation: kenBurns 20s ease-in-out infinite alternate;">
             </div>
         </div>
         <div class="hero-overlay"></div>
@@ -1272,41 +1754,44 @@
         <p class="section-subtitle">Expert coaches dedicated to your transformation</p>
         <div class="trainers-grid">
             <div class="trainer-card">
-                <div class="trainer-image">👨‍🦰</div>
+                <div class="trainer-image" style="background-image: url('https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?q=80&w=2070&auto=format&fit=crop');">
+                </div>
                 <div class="trainer-info">
                     <h3 class="trainer-name">Marcus Steel</h3>
                     <p class="trainer-specialty">Strength & Conditioning</p>
                     <p class="trainer-experience">8 years experience • NASM Certified</p>
                     <div class="trainer-socials">
-                        <a href="#" class="social-icon">📷</a>
-                        <a href="#" class="social-icon">🐦</a>
-                        <a href="#" class="social-icon">💼</a>
+                        <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-linkedin"></i></a>
                     </div>
                 </div>
             </div>
             <div class="trainer-card">
-                <div class="trainer-image">👩‍🦱</div>
+                <div class="trainer-image" style="background-image: url('https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?q=80&w=2020&auto=format&fit=crop');">
+                </div>
                 <div class="trainer-info">
                     <h3 class="trainer-name">Alexa Fierce</h3>
                     <p class="trainer-specialty">CrossFit & HIIT</p>
                     <p class="trainer-experience">6 years experience • CrossFit L2</p>
                     <div class="trainer-socials">
-                        <a href="#" class="social-icon">📷</a>
-                        <a href="#" class="social-icon">🐦</a>
-                        <a href="#" class="social-icon">💼</a>
+                        <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-linkedin"></i></a>
                     </div>
                 </div>
             </div>
             <div class="trainer-card">
-                <div class="trainer-image">👨‍🦲</div>
+                <div class="trainer-image" style="background-image: url('https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?q=80&w=2070&auto=format&fit=crop');">
+                </div>
                 <div class="trainer-info">
                     <h3 class="trainer-name">Derek Power</h3>
                     <p class="trainer-specialty">Bodybuilding & Nutrition</p>
                     <p class="trainer-experience">10 years experience • IFBB Pro</p>
                     <div class="trainer-socials">
-                        <a href="#" class="social-icon">📷</a>
-                        <a href="#" class="social-icon">🐦</a>
-                        <a href="#" class="social-icon">💼</a>
+                        <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-linkedin"></i></a>
                     </div>
                 </div>
             </div>
@@ -1321,13 +1806,11 @@
             <div class="transformation-track">
                 <div class="transformation-card">
                     <div class="transformation-images">
-                        <div class="transformation-img">
+                        <div class="transformation-img" style="background-image: url('https://images.unsplash.com/photo-1583454155184-870a1f63a8b9?q=80&w=2070&auto=format&fit=crop'); background-size: cover; background-position: center;">
                             <div class="transformation-label">Before</div>
-                            📸
                         </div>
-                        <div class="transformation-img">
+                        <div class="transformation-img" style="background-image: url('https://images.unsplash.com/photo-1605296867424-35fc25c9212a?q=80&w=2070&auto=format&fit=crop'); background-size: cover; background-position: center;">
                             <div class="transformation-label">After</div>
-                            💪
                         </div>
                     </div>
                     <div class="transformation-details">
@@ -1337,13 +1820,11 @@
                 </div>
                 <div class="transformation-card">
                     <div class="transformation-images">
-                        <div class="transformation-img">
+                        <div class="transformation-img" style="background-image: url('https://images.unsplash.com/photo-1571902943202-507ec2618e8f?q=80&w=2075&auto=format&fit=crop'); background-size: cover; background-position: center;">
                             <div class="transformation-label">Before</div>
-                            📸
                         </div>
-                        <div class="transformation-img">
+                        <div class="transformation-img" style="background-image: url('https://images.unsplash.com/photo-1550345332-09e3ac987658?q=80&w=2087&auto=format&fit=crop'); background-size: cover; background-position: center;">
                             <div class="transformation-label">After</div>
-                            💪
                         </div>
                     </div>
                     <div class="transformation-details">
@@ -1353,13 +1834,11 @@
                 </div>
                 <div class="transformation-card">
                     <div class="transformation-images">
-                        <div class="transformation-img">
+                        <div class="transformation-img" style="background-image: url('https://images.unsplash.com/photo-1574680178050-55c6a6a96e0a?q=80&w=2069&auto=format&fit=crop'); background-size: cover; background-position: center;">
                             <div class="transformation-label">Before</div>
-                            📸
                         </div>
-                        <div class="transformation-img">
+                        <div class="transformation-img" style="background-image: url('https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?q=80&w=2070&auto=format&fit=crop'); background-size: cover; background-position: center;">
                             <div class="transformation-label">After</div>
-                            💪
                         </div>
                     </div>
                     <div class="transformation-details">
@@ -1370,13 +1849,11 @@
                 <!-- Duplicate for infinite scroll effect -->
                 <div class="transformation-card">
                     <div class="transformation-images">
-                        <div class="transformation-img">
+                        <div class="transformation-img" style="background-image: url('https://images.unsplash.com/photo-1583454155184-870a1f63a8b9?q=80&w=2070&auto=format&fit=crop'); background-size: cover; background-position: center;">
                             <div class="transformation-label">Before</div>
-                            📸
                         </div>
-                        <div class="transformation-img">
+                        <div class="transformation-img" style="background-image: url('https://images.unsplash.com/photo-1605296867424-35fc25c9212a?q=80&w=2070&auto=format&fit=crop'); background-size: cover; background-position: center;">
                             <div class="transformation-label">After</div>
-                            💪
                         </div>
                     </div>
                     <div class="transformation-details">
@@ -1551,11 +2028,12 @@
             <div class="footer-logo">APEX FITNESS</div>
             <p style="color: var(--text-secondary); margin-bottom: 2rem;">Transform Your Body. Transform Your Life.</p>
             <div class="footer-social">
-                <a href="#">📷</a>
-                <a href="#">📘</a>
-                <a href="#">🐦</a>
-                <a href="#">▶️</a>
-                <a href="#">💼</a>
+                <a href="#" title="Instagram"><i class="fab fa-instagram"></i></a>
+                <a href="#" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" title="Twitter"><i class="fab fa-twitter"></i></a>
+                <a href="#" title="YouTube"><i class="fab fa-youtube"></i></a>
+                <a href="#" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                <a href="#" title="TikTok"><i class="fab fa-tiktok"></i></a>
             </div>
             <p class="footer-text">&copy; 2026 APEX Fitness. All rights reserved. | Privacy Policy | Terms of Service</p>
         </div>
@@ -1563,8 +2041,56 @@
 
     <!-- Floating Action Buttons -->
     <div class="floating-buttons">
-        <button class="floating-btn" title="WhatsApp">💬</button>
-        <button class="floating-btn" title="Call Us">📞</button>
+        <button class="floating-btn" title="WhatsApp" id="whatsapp-btn"><i class="fab fa-whatsapp"></i></button>
+        <button class="floating-btn" title="Call Us" id="call-btn"><i class="fas fa-phone-alt"></i></button>
+    </div>
+
+    <!-- Scroll to Top Button -->
+    <button class="scroll-to-top" id="scrollToTop">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <!-- Chatbot -->
+    <div class="chatbot-container">
+        <button class="chatbot-toggle" id="chatbotToggle">
+            <i class="fas fa-comments"></i>
+            <span class="chatbot-badge">1</span>
+        </button>
+        <div class="chatbot-window" id="chatbotWindow">
+            <div class="chatbot-header">
+                <div class="chatbot-header-info">
+                    <div class="chatbot-avatar">🤖</div>
+                    <div class="chatbot-header-text">
+                        <h3>APEX Assistant</h3>
+                        <p>Online now</p>
+                    </div>
+                </div>
+                <button class="chatbot-close" id="chatbotClose">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="chatbot-messages" id="chatMessages">
+                <div class="chat-message">
+                    <div class="message-avatar">🤖</div>
+                    <div class="message-content">
+                        <p>Hey there! 💪 Welcome to APEX Fitness! I'm here to help you start your transformation journey. How can I assist you today?</p>
+                        <div class="message-time">Just now</div>
+                    </div>
+                </div>
+            </div>
+            <div class="chatbot-quick-replies">
+                <button class="quick-reply-btn" data-reply="membership">Membership Plans</button>
+                <button class="quick-reply-btn" data-reply="trial">Free Trial</button>
+                <button class="quick-reply-btn" data-reply="hours">Opening Hours</button>
+                <button class="quick-reply-btn" data-reply="trainers">Our Trainers</button>
+            </div>
+            <div class="chatbot-input-area">
+                <input type="text" class="chatbot-input" id="chatInput" placeholder="Type your message...">
+                <button class="chatbot-send" id="chatSend">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
     </div>
 
     <!-- Sticky Join Button -->
@@ -1572,6 +2098,96 @@
 
     <!-- JavaScript -->
     <script>
+        // Particles.js Configuration
+        particlesJS('particles-js', {
+            particles: {
+                number: {
+                    value: 80,
+                    density: {
+                        enable: true,
+                        value_area: 800
+                    }
+                },
+                color: {
+                    value: '#ff0040'
+                },
+                shape: {
+                    type: 'circle',
+                },
+                opacity: {
+                    value: 0.3,
+                    random: true,
+                    anim: {
+                        enable: true,
+                        speed: 1,
+                        opacity_min: 0.1,
+                        sync: false
+                    }
+                },
+                size: {
+                    value: 3,
+                    random: true,
+                    anim: {
+                        enable: true,
+                        speed: 2,
+                        size_min: 0.1,
+                        sync: false
+                    }
+                },
+                line_linked: {
+                    enable: true,
+                    distance: 150,
+                    color: '#ff0040',
+                    opacity: 0.2,
+                    width: 1
+                },
+                move: {
+                    enable: true,
+                    speed: 2,
+                    direction: 'none',
+                    random: true,
+                    straight: false,
+                    out_mode: 'out',
+                    bounce: false,
+                }
+            },
+            interactivity: {
+                detect_on: 'canvas',
+                events: {
+                    onhover: {
+                        enable: true,
+                        mode: 'repulse'
+                    },
+                    onclick: {
+                        enable: true,
+                        mode: 'push'
+                    },
+                    resize: true
+                },
+                modes: {
+                    repulse: {
+                        distance: 100,
+                        duration: 0.4
+                    },
+                    push: {
+                        particles_nb: 4
+                    }
+                }
+            },
+            retina_detect: true
+        });
+
+        // Ken Burns animation for hero background
+        const kenBurnsStyle = document.createElement('style');
+        kenBurnsStyle.textContent = `
+            @keyframes kenBurns {
+                0% { transform: scale(1) translateX(0) translateY(0); }
+                50% { transform: scale(1.1) translateX(-2%) translateY(-2%); }
+                100% { transform: scale(1) translateX(0) translateY(0); }
+            }
+        `;
+        document.head.appendChild(kenBurnsStyle);
+
         // GSAP ScrollTrigger setup
         gsap.registerPlugin(ScrollTrigger);
 
@@ -1598,14 +2214,26 @@
             }
         });
 
-        // Sticky join button
+        // Sticky join button and scroll to top button
         const stickyJoin = document.querySelector('.sticky-join');
+        const scrollToTopBtn = document.getElementById('scrollToTop');
+        
         window.addEventListener('scroll', () => {
             if (window.scrollY > window.innerHeight) {
                 stickyJoin.classList.add('visible');
+                scrollToTopBtn.classList.add('visible');
             } else {
                 stickyJoin.classList.remove('visible');
+                scrollToTopBtn.classList.remove('visible');
             }
+        });
+
+        // Scroll to top functionality
+        scrollToTopBtn.addEventListener('click', () => {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
         });
 
         // Feature cards animation
@@ -1717,12 +2345,121 @@
         });
 
         // Floating buttons
-        const floatingBtns = document.querySelectorAll('.floating-btn');
-        floatingBtns[0].addEventListener('click', () => {
-            window.open('https://wa.me/15551234567', '_blank');
+        const whatsappBtn = document.getElementById('whatsapp-btn');
+        const callBtn = document.getElementById('call-btn');
+        
+        whatsappBtn.addEventListener('click', () => {
+            window.open('https://wa.me/15551234567?text=Hi! I want to know more about APEX Fitness membership', '_blank');
         });
-        floatingBtns[1].addEventListener('click', () => {
+        
+        callBtn.addEventListener('click', () => {
             window.location.href = 'tel:+15551234567';
+        });
+
+        // Chatbot functionality
+        const chatbotToggle = document.getElementById('chatbotToggle');
+        const chatbotWindow = document.getElementById('chatbotWindow');
+        const chatbotClose = document.getElementById('chatbotClose');
+        const chatMessages = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+        const chatSend = document.getElementById('chatSend');
+        const quickReplyButtons = document.querySelectorAll('.quick-reply-btn');
+        const chatbotBadge = document.querySelector('.chatbot-badge');
+
+        chatbotToggle.addEventListener('click', () => {
+            chatbotWindow.classList.toggle('active');
+            chatbotBadge.style.display = 'none';
+        });
+
+        chatbotClose.addEventListener('click', () => {
+            chatbotWindow.classList.remove('active');
+        });
+
+        function addMessage(message, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `chat-message ${isUser ? 'user' : ''}`;
+            
+            const time = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+            
+            messageDiv.innerHTML = `
+                <div class="message-avatar">${isUser ? '👤' : '🤖'}</div>
+                <div class="message-content">
+                    <p>${message}</p>
+                    <div class="message-time">${time}</div>
+                </div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function getBotResponse(userMessage) {
+            const message = userMessage.toLowerCase();
+            
+            if (message.includes('membership') || message.includes('plan')) {
+                return "We offer 3 membership plans: 💪 Monthly ($49), Quarterly ($129 - Most Popular), and Yearly ($399). All include full gym access, group classes, and more! Which one interests you?";
+            } else if (message.includes('trial') || message.includes('free')) {
+                return "Awesome! 🎉 We offer a FREE trial session! Just call us at (555) 123-4567 or visit us at 123 Fitness Street to book your trial. No commitment required!";
+            } else if (message.includes('hour') || message.includes('time') || message.includes('open')) {
+                return "We're open: 🕐 Mon-Fri: 5:00 AM - 11:00 PM | Sat-Sun: 6:00 AM - 10:00 PM. We're here when you need us!";
+            } else if (message.includes('trainer') || message.includes('coach')) {
+                return "Our expert trainers are certified professionals with years of experience! Meet Marcus (Strength), Alexa (CrossFit), and Derek (Bodybuilding). Want to book a session? 💪";
+            } else if (message.includes('price') || message.includes('cost')) {
+                return "Our pricing starts at just $49/month! We also have quarterly ($129) and yearly ($399) plans with amazing benefits. Want more details?";
+            } else if (message.includes('location') || message.includes('address')) {
+                return "📍 We're located at 123 Fitness Street, Downtown District, New York, NY 10001. See you soon!";
+            } else if (message.includes('hi') || message.includes('hello') || message.includes('hey')) {
+                return "Hey! 👋 Welcome to APEX Fitness! Ready to transform your life? I can help you with memberships, trainers, schedules, and more!";
+            } else {
+                return "Great question! 💡 I can help you with: Membership Plans, Free Trial, Opening Hours, Our Trainers, and Location. What would you like to know?";
+            }
+        }
+
+        chatSend.addEventListener('click', () => {
+            const message = chatInput.value.trim();
+            if (message) {
+                addMessage(message, true);
+                chatInput.value = '';
+                
+                setTimeout(() => {
+                    const response = getBotResponse(message);
+                    addMessage(response, false);
+                }, 1000);
+            }
+        });
+
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                chatSend.click();
+            }
+        });
+
+        quickReplyButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const reply = button.getAttribute('data-reply');
+                let message = '';
+                
+                switch(reply) {
+                    case 'membership':
+                        message = 'Tell me about membership plans';
+                        break;
+                    case 'trial':
+                        message = 'How can I get a free trial?';
+                        break;
+                    case 'hours':
+                        message = 'What are your opening hours?';
+                        break;
+                    case 'trainers':
+                        message = 'Tell me about your trainers';
+                        break;
+                }
+                
+                addMessage(message, true);
+                setTimeout(() => {
+                    const response = getBotResponse(message);
+                    addMessage(response, false);
+                }, 1000);
+            });
         });
 
         // Mobile menu toggle
